@@ -83,7 +83,7 @@ const RESUME = {
         ['Available', 'Within 7 days']
       ],
       workStat: 'Work experiences', present: 'Present', intern: 'Intern', copy: 'Copy', copied: 'Copied', visit: 'Open',
-      y: 'y', mo: 'mo', d: 'd', off: 'Off'
+      y: 'y', mo: 'mo', d: 'd'
     },
     th: {
       nav: { home: 'หน้าหลัก', works: 'ผลงาน', source: 'ซอร์สฟรี', about: 'เกี่ยวกับ', contact: 'ติดต่อ' },
@@ -101,7 +101,7 @@ const RESUME = {
         ['เริ่มงานได้', 'ภายใน 7 วัน']
       ],
       workStat: 'ประสบการณ์ทำงาน', present: 'ปัจจุบัน', intern: 'ฝึกงาน', copy: 'คัดลอก', copied: 'คัดลอกแล้ว', visit: 'เปิด',
-      y: ' ปี', mo: ' เดือน', d: ' วัน', off: 'ปิด'
+      y: ' ปี', mo: ' เดือน', d: ' วัน'
     }
   }
 };

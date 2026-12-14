@@ -45,7 +45,7 @@
         block(`<div class="pitch"><p class="lead" data-b="slide">${esc(t.desc)}</p>
           <div class="row">${R.contacts.map((c, i) => `<a class="btn${i === 4 ? ' solid' : ''}" data-b="pop" href="${c.url}"${ext(c.url)}>${esc(c.label)}</a>`).join('')}</div></div>`),
         block(`<div class="row">${chips(R.skills)}</div>`),
-        ...stats.map(s => block(`<div class="card stat" data-b="drag" data-knock><strong>${esc(s.value)}</strong>${esc(s[lang])}</div>`, 'stats'))
+        block(`<div class="grid stats">${stats.map(s => `<div class="card stat" data-b="drag" data-knock><strong>${esc(s.value)}</strong>${esc(s[lang])}</div>`).join('')}</div>`)
       ];
     },
     works(t) {
@@ -122,7 +122,13 @@
       }
       count++;
     }
-    return made.map((el, i) => { el.remove(); el.classList.remove('measure'); return { section: id, n: i + 1, of: made.length, el }; });
+    return made.map((el, i) => {
+      el.remove(); el.classList.remove('measure');
+      // หัวข้อที่ยาวเกินหนึ่งจอ (จอเล็ก) มีจุดเล็กๆ บอกว่ายังมีต่อ
+      if (made.length > 1) el.insertAdjacentHTML('beforeend', `<nav class="dots" aria-label="${esc(t.nav[id])}">${made.map((_, n) =>
+        `<a href="#${n ? `${id}-${n + 1}` : id}" aria-label="${n + 1}/${made.length}"${n === i ? ' aria-current="page"' : ''}></a>`).join('')}</nav>`);
+      return { section: id, n: i + 1, of: made.length, el };
+    });
   }
 
   const ORDER = ['home', 'works', 'source', 'about', 'contact'];
@@ -132,8 +138,12 @@
     const list = pages.map((p, i) => [p, i]).filter(([p]) => p.section === id);
     return list.length ? list[Math.min(list.length, Number(n) || 1) - 1][1] : -1;
   }
+  function menu(current) {
+    $('#links').innerHTML = ORDER.map(id => `<a href="#${id}"${id === current ? ' aria-current="page"' : ''}>${esc(R.ui[lang].nav[id])}</a>`).join('');
+  }
   function build() {
     const here = pages[index] ? keyOf(pages[index]) : location.hash.slice(1);
+    menu(); // ต้องวาดเมนูก่อนวัดความสูง ไม่งั้นบนมือถือเนื้อหาจะล้นจอเท่าแถวเมนู
     pages = ORDER.flatMap(paginate);
     index = Math.max(0, find(here));
   }
@@ -142,14 +152,9 @@
   function chrome() {
     const t = R.ui[lang], p = pages[index];
     document.documentElement.lang = lang;
-    $('#links').innerHTML = ORDER.map(id => `<a href="#${id}"${id === p.section ? ' aria-current="page"' : ''}>${esc(t.nav[id])}</a>`).join('');
+    menu(p.section);
     $('#links [aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    $('#where').textContent = `${t.nav[p.section]}${p.of > 1 ? ` ${p.n}/${p.of}` : ''} · ${index + 1}/${pages.length}`;
-    $('#bar').style.width = `${(index + 1) / pages.length * 100}%`;
-    $('#prev').disabled = index === 0;
-    $('#next').disabled = index === pages.length - 1;
     $('#lang').textContent = lang === 'en' ? 'ไทย' : 'EN';
-    $('#speed').textContent = `✦ ${speed ? speed + '×' : t.off}`;
   }
   function show(i, { animate = true, dir } = {}) {
     Swarm.finish();
@@ -179,18 +184,11 @@
     store.set('theme', picked); theme(picked);
   };
 
-  /* ── ความเร็วแอนิเมชัน: 1× → 2× → ปิด → 0.5× ── */
-  const SPEEDS = [1, 2, 0, .5];
+  /* ── ความเร็วแอนิเมชัน: ตรึงที่ 0.5× (ปิดเฉพาะเครื่องที่ตั้งค่าลดการเคลื่อนไหว) ── */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let speed = reduce ? 0 : SPEEDS.includes(Number(store.get('speed') ?? 1)) ? Number(store.get('speed') ?? 1) : 1;
-  Swarm.setSpeed(speed);
-  const setSpeed = v => { speed = v; Swarm.setSpeed(v); store.set('speed', v); chrome(); };
-  $('#speed').onclick = () => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]);
-  $('#rebuild').onclick = () => { if (!speed) setSpeed(1); show(index, { dir: 1 }); };
+  Swarm.setSpeed(reduce ? 0 : .5);
 
-  /* ── การสลับหน้า: ปุ่ม, เมนู, คีย์บอร์ด, ล้อเมาส์, ปัดนิ้ว ── */
-  $('#prev').onclick = () => go(-1);
-  $('#next').onclick = () => go(1);
+  /* ── การสลับหน้า: เมนู, คีย์บอร์ด, ล้อเมาส์, ปัดนิ้ว ── */
   $('#lang').onclick = () => { lang = lang === 'en' ? 'th' : 'en'; store.set('lang', lang); build(); show(index, { dir: 1 }); };
   addEventListener('hashchange', () => {
     const i = find(location.hash.slice(1) || 'home');
