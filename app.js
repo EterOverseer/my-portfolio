@@ -25,11 +25,12 @@
 
   /* ── เนื้อหาแต่ละส่วน: block ละหนึ่ง element, group เดียวกันจะอยู่ใน grid เดียวกัน ── */
   const block = (html, group = '') => ({ html, group });
+  const icon = (key, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICONS[key]}"/></svg>`;
   const chips = list => list.map(s => `<span class="chip" data-b="pop" data-knock>${esc(s)}</span>`).join('');
 
   const SECTIONS = {
     home(t) {
-      const now = R.works.find(w => !w.end);
+      const nowAt = R.works.findIndex(w => !w.end), now = R.works[nowAt];
       const stats = [...R.stats, { value: String(R.works.length), en: R.ui.en.workStat, th: R.ui.th.workStat }];
       return [
         block(`<div class="hero">
@@ -39,19 +40,20 @@
             <h1><span data-b="type">${esc(t.name)}</span></h1>
             <p class="role" data-b="slide"><span id="role">${esc(R.roles[0])}</span><i></i></p>
             ${now
-              ? `<a class="status" data-b="slide" href="${now.url}"${ext(now.url)}><b></b>${esc(t.working + now[lang])}</a>`
+              ? `<a class="status" data-b="slide" data-warp="work:${nowAt}" href="${now.url}"${ext(now.url)}><b></b>${esc(t.working + now[lang])}</a>`
               : `<p class="status" data-b="slide"><b></b>${esc(t.open)}</p>`}
           </div></div>`),
         block(`<div class="pitch"><p class="lead" data-b="slide">${esc(t.desc)}</p>
-          <div class="row">${R.contacts.map((c, i) => `<a class="btn${i === 4 ? ' solid' : ''}" data-b="pop" href="${c.url}"${ext(c.url)}>${esc(c.label)}</a>`).join('')}</div></div>`),
+          <div class="logos" role="group" aria-label="${esc(t.socials)}">${R.contacts.map(c =>
+            `<a class="logo-btn" data-b="pop" data-warp="contact:${c.key}" href="${esc(c.url)}"${ext(c.url)} aria-label="${esc(c.label)}">${icon(c.key, 18)}<span>${esc(c.label)}</span><small>${esc(c.text)}</small></a>`).join('')}</div></div>`),
         block(`<div class="row">${chips(R.skills)}</div>`),
         block(`<div class="grid stats">${stats.map(s => `<div class="card stat" data-b="drag" data-knock><strong>${esc(s.value)}</strong>${esc(s[lang])}</div>`).join('')}</div>`)
       ];
     },
     works(t) {
-      return R.works.map(w => block(`<article class="card job" data-b="slide">
+      return R.works.map((w, i) => block(`<article class="card job" data-b="slide">
         <p class="when">${fmt(date(w.start))} → ${w.end ? fmt(date(w.end)) : t.present} · <strong>${duration(w.start, w.end, t)}</strong></p>
-        <h3><a href="${w.url}"${ext(w.url)}>${esc(w[lang])} ↗</a></h3>
+        <h3><a data-warp="work:${i}" href="${w.url}"${ext(w.url)}>${esc(w[lang])} ↗</a></h3>
         <p class="sub">${esc(w.role[lang])}</p>
         <p class="desc">${esc(w.desc[lang])}</p>
         <div class="row">${[w.tag, ...w.skills.filter(s => s !== w.tag)].map(s => `<span class="chip">${esc(s)}</span>`).join('')}
@@ -76,11 +78,6 @@
         block(`<div><h3 class="label"><span data-b="type">${esc(t.tools)}</span></h3><div class="row">${chips(R.tools)}</div></div>`),
         block(`<div><h3 class="label"><span data-b="type">${esc(t.bio)}</span></h3><p class="bio" data-b="slide">${esc(t.bioText)}</p></div>`)
       ];
-    },
-    contact(t) {
-      return R.contacts.map(c => block(`<div class="card contact" data-b="slide"><b>${esc(c.label)}</b><span>${esc(c.text)}</span>
-        <button type="button" data-copy="${esc(c.url.startsWith('http') ? c.url : c.text)}">${t.copy}</button>
-        <a class="btn" href="${c.url}"${ext(c.url)}>${t.visit}</a></div>`, 'contacts'));
     }
   };
 
@@ -131,7 +128,7 @@
     });
   }
 
-  const ORDER = ['home', 'works', 'source', 'about', 'contact'];
+  const ORDER = ['home', 'works', 'source', 'about'];
   const keyOf = p => p.n > 1 ? `${p.section}-${p.n}` : p.section;
   function find(key) {
     const [id, n = '1'] = String(key).split('-');
@@ -196,6 +193,7 @@
   });
   const scrolls = () => { const p = stage.firstElementChild; return p && p.scrollHeight > p.clientHeight + 1; };
   addEventListener('keydown', e => {
+    if (overlay.classList.contains('open')) { if (e.key === 'Escape') closeWarp(); return; }
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (scrolls() && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
     if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); go(1); }
@@ -225,6 +223,11 @@
   }, { passive: true });
 
   document.addEventListener('click', e => {
+    const warp = e.target.closest('[data-warp]');
+    if (warp && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) {
+      const target = warpTarget(warp.dataset.warp);
+      if (target) { e.preventDefault(); openWarp(target, warp); return; }
+    }
     const link = e.target.closest('a[href^="#"]');
     if (link) {
       e.preventDefault();
@@ -234,16 +237,77 @@
     }
     const knock = e.target.closest('[data-knock]');
     if (knock) Swarm.knock(knock);
-    const btn = e.target.closest('[data-copy]');
-    if (!btn) return;
-    const fail = () => getSelection().selectAllChildren(btn.parentNode.querySelector('span'));
-    try {
-      navigator.clipboard.writeText(btn.dataset.copy).then(() => {
-        btn.textContent = R.ui[lang].copied;
-        setTimeout(() => { btn.textContent = R.ui[lang].copy; }, 1500);
-      }, fail);
-    } catch { fail(); }
   });
+
+  /* ── ประตูวาร์ป: กดโลโก้หรือชื่อบริษัท → เปลี่ยนฉาก นับ 3-2-1 แล้วค่อยเปิดเว็บจริง
+     Tel / Email ไม่มีเว็บให้ไป จึงแสดงเบอร์/อีเมลพร้อมปุ่มคัดลอกและเปิดแทน ── */
+  const overlay = $('#contact-overlay'), co = id => $('#co-' + id);
+  let timers = [], opener = null;
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+
+  function warpTarget(key) {
+    const [kind, id] = key.split(':');
+    if (kind === 'contact') {
+      const c = R.contacts.find(c => c.key === id);
+      return c && { name: c.label, color: c.color, logo: icon(c.key, 52), detail: c.text, url: c.url, manual: c.key === 'tel' || c.key === 'email', call: c.key === 'tel' };
+    }
+    const w = R.works[Number(id)];
+    return w && { name: w[lang], color: '#38b6ff', logo: '🏢', detail: w.url.replace(/^https?:\/\//, ''), url: w.url };
+  }
+
+  function openWarp(t, from) {
+    const ui = R.ui[lang];
+    closeTimers();
+    opener = from;
+    Object.assign(co('logo').style, { color: t.color, borderColor: t.color + '55', boxShadow: `0 8px 40px ${t.color}44` });
+    co('logo').innerHTML = t.logo;
+    co('name').textContent = t.name; co('name').style.color = t.color;
+    co('detail').textContent = t.detail;
+    co('close').textContent = ui.close;
+    const wait = co('waiting');
+    if (t.manual) {
+      wait.innerHTML = `<button type="button" id="co-copy">📋 ${esc(ui.copy)}</button><a class="btn solid" id="co-go" href="${esc(t.url)}">${esc(t.call ? ui.call : ui.mail)}</a>`;
+      co('copy').onclick = () => {
+        const done = () => { co('copy').textContent = `✅ ${ui.copied}`; later(1500, () => { co('copy').textContent = `📋 ${ui.copy}`; }); };
+        try { navigator.clipboard.writeText(t.detail).then(done, () => getSelection().selectAllChildren(co('detail'))); }
+        catch { getSelection().selectAllChildren(co('detail')); }
+      };
+      co('go').onclick = () => later(400, closeWarp);
+    } else {
+      wait.innerHTML = `<span>${esc(ui.opening)}</span><strong style="color:${t.color}">${esc(t.name)}</strong><span>${esc(ui.inWord)}</span><span class="co-count" id="co-count">3</span><span class="co-dots"><span></span><span></span><span></span></span><a class="btn solid" id="co-go" href="${esc(t.url)}" target="_blank" rel="noopener" hidden>${esc(ui.tap)}</a>`;
+      const num = co('count');
+      const tick = text => {
+        num.style.transform = 'scale(1.6)'; num.style.opacity = '.2';
+        later(130, () => { num.textContent = text; num.style.transform = ''; num.style.opacity = ''; });
+      };
+      later(1500, () => tick('2'));
+      later(2400, () => tick('1'));
+      later(3300, () => tick('🚀'));
+      later(3700, () => {
+        const win = window.open(t.url, '_blank');
+        if (win) { win.opener = null; later(400, closeWarp); }
+        else { co('go').hidden = false; co('go').focus(); } // เบราว์เซอร์กันป๊อปอัป: ให้แตะเปิดเอง
+      });
+    }
+    history.pushState({ warp: 1 }, '');
+    overlay.inert = false;
+    overlay.classList.add('open');
+    $('.nav').inert = true; stage.inert = true;
+    co('close').focus({ preventScroll: true });
+  }
+  function closeTimers() { timers.forEach(clearTimeout); timers = []; }
+  function closeWarp(fromPop) {
+    if (!overlay.classList.contains('open')) return;
+    closeTimers();
+    overlay.classList.remove('open');
+    overlay.inert = true;
+    $('.nav').inert = false; stage.inert = false;
+    if (fromPop !== true && history.state && history.state.warp) history.back();
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
+  }
+  co('close').onclick = () => closeWarp();
+  addEventListener('popstate', () => closeWarp(true));
 
   /* ── ตัวหนังสือตำแหน่งงานหมุนวน ── */
   (function roles() {

@@ -7,11 +7,11 @@ const RESUME = {
   showSalary: false, // เปลี่ยนเป็น true ถ้าอยากแสดงเงินเดือนในประวัติงาน
 
   contacts: [
-    { label: 'GitHub', text: 'github.com/EterOverseer', url: 'https://github.com/EterOverseer' },
-    { label: 'Facebook', text: 'facebook.com/ferm.dra…', url: 'https://www.facebook.com/ferm.dra.kxn.si.ri.khxn.ne.khchan' },
-    { label: 'Line', text: 'line.me/ti/p/F8rfvDc4aN', url: 'https://line.me/ti/p/F8rfvDc4aN' },
-    { label: 'Tel', text: '066-132-6968', url: 'tel:0661326968' },
-    { label: 'Email', text: 'fz.eteroverseer@gmail.com', url: 'mailto:fz.eteroverseer@gmail.com' }
+    { key: 'github', color: '#6e40c9', label: 'GitHub', text: 'github.com/EterOverseer', url: 'https://github.com/EterOverseer' },
+    { key: 'facebook', color: '#1877f2', label: 'Facebook', text: 'facebook.com/ferm.dra…', url: 'https://www.facebook.com/ferm.dra.kxn.si.ri.khxn.ne.khchan' },
+    { key: 'line', color: '#00b900', label: 'Line', text: 'line.me/ti/p/F8rfvDc4aN', url: 'https://line.me/ti/p/F8rfvDc4aN' },
+    { key: 'tel', color: '#22c55e', label: 'Tel', text: '066-132-6968', url: 'tel:0661326968' },
+    { key: 'email', color: '#ea4335', label: 'Email', text: 'fz.eteroverseer@gmail.com', url: 'mailto:fz.eteroverseer@gmail.com' }
   ],
 
   skills: ['Linux · Arch', 'Game Seller', 'Arduino', 'n8n', 'MariaDB', 'CasaOS', 'VSCode', 'IoT', 'GitHub'],
@@ -68,12 +68,12 @@ const RESUME = {
 
   ui: {
     en: {
-      nav: { home: 'Home', works: 'Works', source: 'Free Source', about: 'About Me', contact: 'Contact' },
+      nav: { home: 'Home', works: 'Works', source: 'Free Source', about: 'About Me' },
       name: 'Saharat Poonok',
       working: 'Working on: ',
       open: 'Open to new projects',
       desc: 'IT Support & IoT developer from Rayong. Electronics grad (GPA 3.81) who codes microcontrollers, builds automation workflows, and fixes computers. 4× IoT competitor — always learning, always adapting.',
-      works: 'Work history', about: 'About me', tools: 'Skills & tech stack', bio: 'Bio', source: 'Free source', contact: 'Contact',
+      works: 'Work history', about: 'About me', tools: 'Skills & tech stack', bio: 'Bio', source: 'Free source',
       sourceDesc: 'Tools, scripts & assets — more coming soon when I upload them!',
       sourceFail: 'See all repositories on GitHub', loading: 'Loading repositories…', noDesc: 'No description',
       bioText: 'Electronics grad (GPA 3.81) from Bankhai Technical College with a strong lean toward Programming & IT. Experienced in IT Support, microcontroller coding (C, Python, MicroPython), PLC data extraction via RS-232, and factory sensor systems. Competed in 4 IoT competitions including Hackatron 2023 & Future Innovation 2024, plus 12 Engineering contests since primary school. Always learning, always adapting.',
@@ -82,16 +82,16 @@ const RESUME = {
         ['Focus', 'IT Support · IoT · Programming'], ['Preferred OS', 'Arch Linux · Windows'],
         ['Available', 'Within 7 days']
       ],
-      workStat: 'Work experiences', present: 'Present', intern: 'Intern', copy: 'Copy', copied: 'Copied', visit: 'Open',
+      workStat: 'Work experiences', present: 'Present', intern: 'Intern', copy: 'Copy', copied: 'Copied', socials: 'Contact & Socials', opening: 'Opening', inWord: 'in', close: '✕ close', mail: '✉ Open email', call: '📞 Call', tap: 'Tap to open',
       y: 'y', mo: 'mo', d: 'd'
     },
     th: {
-      nav: { home: 'หน้าหลัก', works: 'ผลงาน', source: 'ซอร์สฟรี', about: 'เกี่ยวกับ', contact: 'ติดต่อ' },
+      nav: { home: 'หน้าหลัก', works: 'ผลงาน', source: 'ซอร์สฟรี', about: 'เกี่ยวกับ' },
       name: 'สหรัฐ ภูนอก',
       working: 'กำลังทำ: ',
       open: 'พร้อมรับงานใหม่',
       desc: 'IT Support และนักพัฒนา IoT จากระยอง จบ ปวส. อิเล็กทรอนิกส์ เกรด 3.81 เขียนโปรแกรม Microcontroller สร้าง Automation และแก้ปัญหาคอมพิวเตอร์ เข้าแข่ง IoT 4 ครั้ง พร้อมเรียนรู้ พร้อมปรับตัวเสมอ',
-      works: 'ประวัติการทำงาน', about: 'เกี่ยวกับฉัน', tools: 'ทักษะและเครื่องมือ', bio: 'ประวัติ', source: 'แหล่งข้อมูลฟรี', contact: 'ติดต่อ',
+      works: 'ประวัติการทำงาน', about: 'เกี่ยวกับฉัน', tools: 'ทักษะและเครื่องมือ', bio: 'ประวัติ', source: 'แหล่งข้อมูลฟรี',
       sourceDesc: 'เครื่องมือ สคริปต์ และไฟล์ต่างๆ จะเพิ่มขึ้นเรื่อยๆ',
       sourceFail: 'ดู repository ทั้งหมดบน GitHub', loading: 'กำลังโหลด repository…', noDesc: 'ยังไม่มีคำอธิบาย',
       bioText: 'จบ ปวส. อิเล็กทรอนิกส์ (เกรด 3.81) จากวิทยาลัยเทคนิคบ้านค่าย ถนัดสายวิเคราะห์ Programming และ IT เขียนโปรแกรม Microcontroller ด้วย HTML, CSS, JS, C และมีความรู้ด้าน Factory Sensor กับการวิเคราะห์ปัญหาคอมพิวเตอร์ เคยแข่ง IoT 4 ครั้ง รวมถึง Hackatron 2023 และ Future Innovation 2024 และแข่งด้านวิศวกรรม 12 ครั้งตั้งแต่ประถม พร้อมเรียนรู้และปรับตัวเสมอ',
@@ -100,7 +100,7 @@ const RESUME = {
         ['ความถนัด', 'IT Support · IoT · Programming'], ['ระบบปฏิบัติการโปรด', 'Arch Linux · Windows'],
         ['เริ่มงานได้', 'ภายใน 7 วัน']
       ],
-      workStat: 'ประสบการณ์ทำงาน', present: 'ปัจจุบัน', intern: 'ฝึกงาน', copy: 'คัดลอก', copied: 'คัดลอกแล้ว', visit: 'เปิด',
+      workStat: 'ประสบการณ์ทำงาน', present: 'ปัจจุบัน', intern: 'ฝึกงาน', copy: 'คัดลอก', copied: 'คัดลอกแล้ว', socials: 'ติดต่อ & โซเชียล', opening: 'กำลังเปิด', inWord: 'ใน', close: '✕ ปิด', mail: '✉ เปิดอีเมล', call: '📞 โทร', tap: 'แตะเพื่อเปิด',
       y: ' ปี', mo: ' เดือน', d: ' วัน'
     }
   }
